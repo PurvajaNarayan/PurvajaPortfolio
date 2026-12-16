@@ -9,7 +9,7 @@ const experiences = [
   {
     company: "Northeastern University",
     role: "Career Advisor | IT Assistant",
-    period: "2024 – Present",
+    period: "Dec 2024 - August 2026",
     skills: ["Career Coaching", "Technical Interview Prep", "LeetCode", "Mentorship", "Event Organization"],
     color: "bg-[#0ea5e9]",
     textColor: "text-white",

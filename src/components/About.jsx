@@ -3,7 +3,7 @@ import aboutBg from "../assets/aboutbg.webp";
 
 const stats = [
   { value: "2+", label: "Years Experience" },
-  { value: "3+", label: "Hackathons" },
+  { value: "2", label: "Publications" },
   { value: "25+", label: "Projects Built" },
 ];
 
