@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 
-const RECIPIENT = "purvaja_narayana@outlook.com";
+// Web3Forms access keys are designed to be public (they only allow sending to your inbox)
+const WEB3FORMS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || "12a832ca-82ae-414c-a52b-73de4d2e8122";
 
 export default function Contact() {
   const formRef = useRef(null);
@@ -9,28 +10,37 @@ export default function Contact() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (status === "sending") return;
     setStatus("sending");
+
+    // Give up after 10s so the button never hangs
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 10000);
+
     try {
       const data = Object.fromEntries(new FormData(formRef.current));
-      const res = await fetch(`https://formsubmit.co/ajax/${RECIPIENT}`, {
+      const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
+          access_key: WEB3FORMS_KEY,
+          subject: `Portfolio message from ${data.first_name} ${data.last_name}`,
+          from_name: "Portfolio Contact Form",
           name: `${data.first_name} ${data.last_name}`,
           email: data.email,
           message: data.message,
-          _subject: `Portfolio message from ${data.first_name} ${data.last_name}`,
-          _replyto: data.email,
-          _template: "table",
-          _captcha: "false",
+          botcheck: data.botcheck || "",
         }),
       });
       const json = await res.json();
-      if (!res.ok || json.success === "false" || json.success === false) throw new Error();
+      if (!res.ok || !json.success) throw new Error(json.message || "Failed");
       setStatus("sent");
       formRef.current.reset();
     } catch {
       setStatus("error");
+    } finally {
+      clearTimeout(timeout);
     }
     setTimeout(() => setStatus("idle"), 4000);
   };
@@ -67,6 +77,8 @@ export default function Contact() {
             viewport={{ once: true }}
           >
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
+              {/* Spam trap — hidden from real users */}
+              <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" />
               <div className="grid grid-cols-2 gap-4">
                 {["first_name", "last_name"].map((name) => (
                   <div key={name} className="flex flex-col gap-1">
