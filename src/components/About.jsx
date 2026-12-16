@@ -1,4 +1,5 @@
 import { motion } from "framer-motion";
+import aboutBg from "../assets/aboutbg.webp";
 
 const stats = [
   { value: "2+", label: "Years Experience" },
@@ -14,7 +15,7 @@ export default function About() {
       id="about"
       className="relative w-full border-y-[3px] border-black overflow-hidden"
       style={{
-        backgroundImage: "url('/src/assets/aboutbg.jpg')",
+        backgroundImage: `url(${aboutBg})`,
         backgroundSize: "cover",
         backgroundPosition: "center",
       }}

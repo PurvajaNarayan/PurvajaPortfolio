@@ -257,7 +257,7 @@ export default function Hero() {
               { Icon: FiLinkedin, href: "https://www.linkedin.com/in/purvaja-narayana", label: "LinkedIn", color: "#0A66C2" },
               { Icon: FiGithub, href: "https://github.com/PurvajaNarayan", label: "GitHub", color: "#333333" },
               { Icon: FiMail, href: "mailto:purvaja_narayana@outlook.com", label: "Email", color: "#EA4335" },
-              { Icon: HiDownload, href: "assets/Purvaja_ai.pdf", label: "Resume", color: "#f97316" },
+              { Icon: HiDownload, href: "/Purvaja_ai.pdf", label: "Resume", color: "#f97316" },
             ].map(({ Icon, href, label, color }, idx) => (
               <motion.a
                 key={label}
