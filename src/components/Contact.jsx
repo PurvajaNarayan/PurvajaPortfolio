@@ -1,7 +1,7 @@
 import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { FiMail, FiMapPin, FiLinkedin, FiGithub } from "react-icons/fi";
-import emailjs from "@emailjs/browser";
+
+const RECIPIENT = "purvaja_narayana@outlook.com";
 
 export default function Contact() {
   const formRef = useRef(null);
@@ -11,12 +11,22 @@ export default function Contact() {
     e.preventDefault();
     setStatus("sending");
     try {
-      await emailjs.sendForm(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID || "YOUR_SERVICE_ID",
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID || "YOUR_TEMPLATE_ID",
-        formRef.current,
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY || "YOUR_PUBLIC_KEY"
-      );
+      const data = Object.fromEntries(new FormData(formRef.current));
+      const res = await fetch(`https://formsubmit.co/ajax/${RECIPIENT}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: `${data.first_name} ${data.last_name}`,
+          email: data.email,
+          message: data.message,
+          _subject: `Portfolio message from ${data.first_name} ${data.last_name}`,
+          _replyto: data.email,
+          _template: "table",
+          _captcha: "false",
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || json.success === "false" || json.success === false) throw new Error();
       setStatus("sent");
       formRef.current.reset();
     } catch {
@@ -26,7 +36,7 @@ export default function Contact() {
   };
 
   return (
-    <section id="contact" className="w-full bg-[#111111] py-24 md:py-32">
+    <section id="contact" className="w-full bg-[#111111] py-16 md:py-32">
       <div className="max-w-7xl mx-auto px-6">
 
         {/* Header */}
@@ -34,7 +44,7 @@ export default function Contact() {
           initial={{ opacity: 0, y: 30 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="mb-16 border-b-[3px] border-white/10 pb-12"
+          className="mb-10 md:mb-16 border-b-[3px] border-white/10 pb-8 md:pb-12"
         >
           <div className="inline-flex items-center gap-3 bg-white/5 border-[2px] border-white/20 px-4 py-1 mb-4">
             <span className="w-2 h-2 bg-[#ffff00] animate-pulse" />
@@ -48,60 +58,12 @@ export default function Contact() {
           </h2>
         </motion.div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <div className="max-w-2xl">
 
-          {/* Left — contact info */}
+          {/* Contact form */}
           <motion.div
-            initial={{ opacity: 0, x: -30 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="space-y-8"
-          >
-            <p className="text-white/70 text-base font-medium leading-relaxed max-w-sm">
-              Open to full-time roles, internships, collaborations, and interesting AI projects. Let's build something together.
-            </p>
-
-            <div className="space-y-4">
-              {[
-                { Icon: FiMail, label: "Email", value: "narayana.pu@northeastern.edu", href: "mailto:narayana.pu@northeastern.edu" },
-                { Icon: FiMapPin, label: "Location", value: "Boston, MA", href: null },
-                { Icon: FiLinkedin, label: "LinkedIn", value: "/in/purvajanarayana", href: "https://www.linkedin.com/in/purvajanarayana/" },
-                { Icon: FiGithub, label: "GitHub", value: "github.com/PurvajaNarayan", href: "https://github.com/PurvajaNarayan" },
-              ].map(({ Icon, label, value, href }) => (
-                <div key={label} className="flex items-center gap-4">
-                  <div className="w-10 h-10 border-[2px] border-white/20 flex items-center justify-center shrink-0">
-                    <Icon className="text-[#ffff00] w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-white/40">{label}</p>
-                    {href ? (
-                      <a href={href} target="_blank" rel="noreferrer" className="text-white font-black text-sm hover:text-[#ffff00] transition-colors">
-                        {value}
-                      </a>
-                    ) : (
-                      <p className="text-white font-black text-sm">{value}</p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <motion.a
-              href="https://www.linkedin.com/in/purvajanarayana/"
-              target="_blank"
-              rel="noreferrer"
-              whileHover={{ scale: 1.04 }}
-              whileTap={{ scale: 0.96 }}
-              className="inline-block bg-[#ffff00] text-black text-xs font-black uppercase tracking-widest px-6 py-3 border-[2px] border-black shadow-[4px_4px_0px_#fff] hover:shadow-none hover:translate-x-[4px] hover:translate-y-[4px] transition-all"
-            >
-              Connect on LinkedIn →
-            </motion.a>
-          </motion.div>
-
-          {/* Right — contact form */}
-          <motion.div
-            initial={{ opacity: 0, x: 30 }}
-            whileInView={{ opacity: 1, x: 0 }}
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
           >
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">

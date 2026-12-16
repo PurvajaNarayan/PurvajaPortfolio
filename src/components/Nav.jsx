@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const navLinks = [
   { label: "About", href: "#about" },
-  { label: "Tech Stack", href: "#tech-stack" },
   { label: "Experience", href: "#experience" },
   { label: "Projects", href: "#projects" },
   { label: "Contact", href: "#contact" },
@@ -33,7 +32,7 @@ export default function Nav() {
         <a
           href="#hero"
           onClick={(e) => handleNav(e, "#hero")}
-          className="text-lg font-black tracking-tighter text-black uppercase hover:text-[#f97316] transition-colors"
+          className="text-2xl md:text-3xl font-black tracking-tighter text-black uppercase hover:text-[#f97316] transition-colors"
           style={{ fontFamily: "Impact, sans-serif" }}
         >
           PURVAJA.
@@ -63,13 +62,6 @@ export default function Nav() {
             <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
             Open to work
           </motion.div>
-          <a
-            href="#contact"
-            onClick={(e) => handleNav(e, "#contact")}
-            className="bg-[#f97316] text-white text-xs font-black uppercase tracking-widest px-4 py-2 border-[2px] border-black shadow-[3px_3px_0px_#000] hover:shadow-none hover:translate-x-[3px] hover:translate-y-[3px] transition-all"
-          >
-            Hire Me
-          </a>
         </div>
 
         {/* Mobile hamburger */}

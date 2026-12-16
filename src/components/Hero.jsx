@@ -2,12 +2,13 @@ import { motion, AnimatePresence, useScroll, useTransform, useMotionValue, useSp
 import { useState, useEffect, useRef } from "react";
 import { FiGithub, FiLinkedin, FiMail } from "react-icons/fi";
 import { HiDownload } from "react-icons/hi";
+import heroImg from "../assets/hero.png";
 
-const messages = [
-  "Welcome to my portfolio",
-  "I build AI-powered products",
-  "Let's build something great →",
-];
+// const messages = [
+//   "Welcome to my portfolio",
+//   "I build AI-powered products",
+//   "Let's build something great →",
+// ];
 
 const AnimatedText = ({ text }) => {
   const words = text.split(" ");
@@ -51,12 +52,12 @@ export default function Hero() {
   const easterEggTimerRef = useRef(null);
   const idleTimerRef = useRef(null);
 
-  useEffect(() => {
-    if (messageIndex < messages.length - 1) {
-      const t = setTimeout(() => setMessageIndex((p) => p + 1), 3000);
-      return () => clearTimeout(t);
-    }
-  }, [messageIndex]);
+  // useEffect(() => {
+  //   if (messageIndex < messages.length - 1) {
+  //     const t = setTimeout(() => setMessageIndex((p) => p + 1), 3000);
+  //     return () => clearTimeout(t);
+  //   }
+  // }, [messageIndex]);
 
   useEffect(() => {
     const onScroll = () => setHasScrolled(window.scrollY > 50);
@@ -137,13 +138,13 @@ export default function Hero() {
       {/* Giant Background Name */}
       <motion.div
         style={{ y: textY, opacity: textOpacity }}
-        className="absolute inset-0 flex flex-col items-center justify-center z-0 pointer-events-none select-none overflow-hidden pb-12"
+        className="absolute inset-0 flex flex-col items-center justify-center z-30 md:z-0 pointer-events-none select-none overflow-hidden pb-12"
       >
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.2 }}
-          className="flex justify-between w-full max-w-[85%] md:max-w-[75%] lg:max-w-[65%] z-20 relative text-[#f97316] font-black tracking-widest text-[10px] sm:text-xs md:text-sm uppercase mb-2 md:mb-6"
+          className="flex flex-col items-center gap-0.5 md:flex-row md:justify-between w-full max-w-[85%] md:max-w-[75%] lg:max-w-[65%] z-20 relative text-[#f97316] font-black tracking-widest text-[10px] sm:text-xs md:text-sm uppercase mb-2 md:mb-6 text-center"
         >
           <span>AI Engineer</span>
           <span>MSAI @ Northeastern</span>
@@ -203,31 +204,9 @@ export default function Hero() {
         )}
       </AnimatePresence>
 
-      {/* Speech bubble / CTA */}
-      <motion.div
-        initial={{ scale: 0, rotate: 10 }}
-        animate={{ scale: 1, rotate: -5 }}
-        transition={{ type: "spring", stiffness: 200, delay: 0.8 }}
-        className="absolute top-[28%] md:top-[35%] right-[3%] lg:right-[5%] z-40"
-      >
-        <div
-          className={`p-2.5 md:p-3 rounded-2xl text-[10px] md:text-xs font-black relative w-[115px] md:w-[150px] min-h-[70px] md:min-h-[80px] flex items-center justify-center text-center leading-snug border-[3px] cursor-pointer
-            ${hasScrolled
-              ? "bg-black text-white border-white shadow-[4px_4px_0px_#fff]"
-              : "bg-white text-black border-black shadow-[4px_4px_0px_#000]"
-            }`}
-        >
-          <AnimatePresence mode="wait">
-            <AnimatedText key={messageIndex} text={messages[messageIndex]} />
-          </AnimatePresence>
-          {/* Bubble tail */}
-          <div className={`absolute top-1/2 -left-[14px] -translate-y-1/2 w-0 h-0 border-y-[10px] border-y-transparent border-r-[14px] ${hasScrolled ? "border-r-white" : "border-r-black"}`}>
-            <div className={`absolute -top-[6px] -right-[13px] w-0 h-0 border-y-[6px] border-y-transparent border-r-[10px] ${hasScrolled ? "border-r-black" : "border-r-white"}`} />
-          </div>
-        </div>
-      </motion.div>
 
-      {/* Abstract character placeholder */}
+
+      {/* Hero photo */}
       <motion.div
         initial={{ y: 100, opacity: 0 }}
         animate={easterEgg === "poke"
@@ -237,18 +216,13 @@ export default function Hero() {
         style={{ x: mouseX, rotateY: mouseX, rotateX: mouseY }}
         transition={{ duration: 0.8, delay: 0.5, ease: "easeOut" }}
         onClick={handleCharacterClick}
-        className="absolute bottom-0 right-0 z-20 w-full md:w-[60%] lg:w-[50%] h-[70%] pointer-events-auto flex items-end justify-end pr-4 lg:pr-8 cursor-pointer opacity-20 sm:opacity-60 md:opacity-100"
+        className="absolute bottom-0 right-0 z-20 w-full md:w-[60%] lg:w-[50%] h-[calc(100%-4.5rem)] md:h-[80%] pointer-events-auto flex items-end justify-end pr-2 lg:pr-8 cursor-pointer"
       >
-        {/* Decorative abstract shape as placeholder */}
-        <div className="relative w-64 h-64 md:w-80 md:h-80 lg:w-96 lg:h-96">
-          <div className="absolute inset-0 border-[4px] border-[#f97316]/30 rounded-full" />
-          <div className="absolute inset-8 border-[3px] border-black/10 rounded-full" />
-          <div className="absolute inset-16 bg-[#f97316]/10 rounded-full flex items-center justify-center">
-            <span className="text-6xl md:text-8xl font-black text-[#f97316]/20 select-none" style={{ fontFamily: "Impact, sans-serif" }}>
-              PN
-            </span>
-          </div>
-        </div>
+        <img
+          src={heroImg}
+          alt="Purvaja Narayana"
+          className="h-full w-full object-contain object-right-bottom drop-shadow-[0_20px_40px_rgba(0,0,0,0.2)] opacity-40 sm:opacity-70 md:opacity-100"
+        />
       </motion.div>
 
       {/* Bottom socials */}
@@ -264,7 +238,7 @@ export default function Hero() {
             &quot;Building intelligent systems, one commit at a time.&quot;
           </p>
 
-          <div className="flex items-center gap-3 sm:gap-5 shrink-0 ml-auto sm:ml-0">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-5 shrink-0 sm:ml-0">
             <motion.a
               href="#contact"
               onClick={(e) => { e.preventDefault(); document.querySelector("#contact")?.scrollIntoView({ behavior: "smooth" }); }}
@@ -280,10 +254,10 @@ export default function Hero() {
             </motion.a>
 
             {[
-              { Icon: FiLinkedin, href: "https://www.linkedin.com/in/purvajanarayana/", label: "LinkedIn", color: "#0A66C2" },
+              { Icon: FiLinkedin, href: "https://www.linkedin.com/in/purvaja-narayana", label: "LinkedIn", color: "#0A66C2" },
               { Icon: FiGithub, href: "https://github.com/PurvajaNarayan", label: "GitHub", color: "#333333" },
-              { Icon: FiMail, href: "mailto:purvaja@northeastern.edu", label: "Email", color: "#EA4335" },
-              { Icon: HiDownload, href: "/resume.pdf", label: "Resume", color: "#f97316" },
+              { Icon: FiMail, href: "mailto:purvaja_narayana@outlook.com", label: "Email", color: "#EA4335" },
+              { Icon: HiDownload, href: "assets/Purvaja_ai.pdf", label: "Resume", color: "#f97316" },
             ].map(({ Icon, href, label, color }, idx) => (
               <motion.a
                 key={label}
@@ -294,7 +268,7 @@ export default function Hero() {
                 initial={{ rotate: ([-4, 3, -2, 2])[idx] ?? 0 }}
                 whileHover={{ scale: 1.15, rotate: [null, -10, 10, -5, 5, 0], transition: { duration: 0.4 } }}
                 whileTap={{ scale: 0.95 }}
-                className="relative group flex items-center justify-center w-12 h-12 md:w-14 md:h-14 border-[3px] bg-white/20 hover:bg-white transition-colors shadow-sm cursor-pointer"
+                className="relative group flex items-center justify-center w-11 h-11 sm:w-12 sm:h-12 md:w-14 md:h-14 border-[3px] bg-white/20 hover:bg-white transition-colors shadow-sm cursor-pointer"
                 style={{
                   color,
                   borderColor: color,
