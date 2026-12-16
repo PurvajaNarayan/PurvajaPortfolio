@@ -109,19 +109,28 @@ export default function Experience() {
   const trackRef = useRef(null);
   const [viewportH, setViewportH] = useState(800);
   const [step, setStep] = useState(0);
+  const lastH = useRef(0);
   const shiftMV = useMotionValue(0);
   const strideMV = useMotionValue(0);
   const count = experiences.length;
-  const stepPx = viewportH * 0.65; // scroll distance per card on phones
+  const HOLD = 0.4; // share of each step where the card just rests before sliding
+  const stepsTotal = count - 1 + HOLD;
+  const stepPx = viewportH * 0.75; // scroll distance per card on phones
 
-  // Measure the distance between cards and the total slide distance
+  // Measure card spacing + total slide distance
   useEffect(() => {
     const measure = () => {
       const track = trackRef.current;
-      if (!track || track.children.length < 2) return;
-      shiftMV.set(Math.max(0, track.scrollWidth - window.innerWidth));
-      strideMV.set(track.children[1].offsetLeft - track.children[0].offsetLeft);
-      setViewportH(window.innerHeight);
+      if (track && track.children.length > 1) {
+        shiftMV.set(Math.max(0, track.scrollWidth - window.innerWidth));
+        strideMV.set(track.children[1].offsetLeft - track.children[0].offsetLeft);
+      }
+      // Ignore small height changes (mobile browser toolbars showing/hiding)
+      const h = window.innerHeight;
+      if (Math.abs(h - lastH.current) > 150) {
+        lastH.current = h;
+        setViewportH(h);
+      }
     };
     measure();
     window.addEventListener("resize", measure);
@@ -133,28 +142,36 @@ export default function Experience() {
     offset: ["start start", "end end"],
   });
 
-  // Move card by card: each stop lines the next card up with the left edge
-  const x = useTransform([progress, shiftMV, strideMV], ([p, sh, stride]) => {
+  // Where are we? card index i, and t = how far the slide to the next card has gone (eased)
+  const locate = (p) => {
     const n = count - 1;
-    const k = Math.min(Math.max(p, 0), 1) * n;
-    const i = Math.min(Math.floor(k), n - 1);
-    const f = k - i;
+    const g = Math.min(Math.max(p, 0), 1) * stepsTotal;
+    const i = Math.min(Math.floor(g), n);
+    let t = 0;
+    if (i < n) {
+      const raw = Math.min(Math.max((g - i - HOLD) / (1 - HOLD), 0), 1);
+      t = raw * raw * (3 - 2 * raw);
+    }
+    return { i, t };
+  };
+
+  const x = useTransform([progress, shiftMV, strideMV], ([p, sh, stride]) => {
+    const { i, t } = locate(p);
     const a = Math.min(i * stride, sh);
     const b = Math.min((i + 1) * stride, sh);
-    return -(a + (b - a) * f);
+    return -(a + (b - a) * t);
   });
 
-  useMotionValueEvent(progress, "change", (p) => setStep(Math.round(Math.min(Math.max(p, 0), 1) * (count - 1))));
+  useMotionValueEvent(progress, "change", (p) => {
+    const { i, t } = locate(p);
+    setStep(Math.min(count - 1, i + (t >= 0.5 ? 1 : 0)));
+  });
 
   return (
     <section id="experience" className="relative w-full bg-white border-y-[3px] border-black">
       {/* Mobile — pinned horizontal slider */}
-      <div ref={sectionRef} className="md:hidden relative" style={{ height: viewportH + (count - 1) * stepPx }}>
-      {/* Snap stops — one per card (phones only) */}
-      {Array.from({ length: count }).map((_, k) => (
-        <div key={k} aria-hidden className="snap-stop absolute left-0 w-full h-px pointer-events-none" style={{ top: k * stepPx }} />
-      ))}
-      <div className="sticky top-0 h-screen overflow-hidden flex flex-col pt-20 pb-5">
+      <div ref={sectionRef} className="md:hidden relative" style={{ height: viewportH + stepsTotal * stepPx }}>
+      <div className="sticky top-0 h-svh overflow-hidden flex flex-col pt-20 pb-5">
         {/* Grid backdrop */}
         <div className="absolute inset-0 pointer-events-none opacity-[0.06]">
           <svg width="100%" height="100%">
@@ -181,7 +198,7 @@ export default function Experience() {
               </h2>
             </div>
             <p className="hidden sm:block text-black/60 text-[10px] font-black uppercase tracking-[0.3em] pb-1">
-              Scroll ↓
+              Scroll down
             </p>
           </div>
         </div>
@@ -192,13 +209,15 @@ export default function Experience() {
             ref={trackRef}
             style={{
               x,
+              touchAction: "pan-y",
+              willChange: "transform",
               paddingLeft: "max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem))",
               paddingRight: "1.5rem",
             }}
-            className="flex gap-5 md:gap-6 h-full w-max items-stretch pb-2 pr-2"
+            className="flex gap-8 h-full w-max items-stretch pb-2 pr-2"
           >
             {experiences.map((exp, i) => (
-              <div key={i} className="relative w-[84vw] sm:w-[420px] md:w-[500px] lg:w-[540px] shrink-0 h-full pr-2 pb-2">
+              <div key={i} className="relative w-[calc(100vw-3rem)] shrink-0 h-full pr-2 pb-2">
                 <div className={`${exp.color} border-[4px] border-black p-4 md:p-6 shadow-[6px_6px_0px_#000] relative overflow-hidden h-full flex flex-col`}>
                   {/* Period badge */}
                   <div className="mb-2 md:mb-3">
@@ -240,12 +259,18 @@ export default function Experience() {
           </motion.div>
         </div>
 
-        {/* Step dots */}
-        <div className="relative z-10 flex items-center justify-center gap-2 shrink-0 pt-2">
+        {/* Step counter + scroll cue */}
+        <div className="relative z-10 flex items-center justify-center gap-3 shrink-0 pt-2 text-[10px] font-black uppercase tracking-[0.3em] text-black/60">
+          <span>{step + 1} / {count}</span>
+          <span aria-hidden className="animate-bounce">↓</span>
+        </div>
+
+        {/* Vertical step dots (right edge) */}
+        <div className="absolute right-1 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">
           {Array.from({ length: count }).map((_, k) => (
             <span
               key={k}
-              className={`h-2 rounded-full border-[1.5px] border-black transition-all duration-300 ${k === step ? "w-6 bg-[#0ea5e9]" : "w-2 bg-white"}`}
+              className={`w-2 rounded-full border-[1.5px] border-black transition-all duration-300 ${k === step ? "h-6 bg-[#0ea5e9]" : "h-2 bg-white"}`}
             />
           ))}
         </div>
