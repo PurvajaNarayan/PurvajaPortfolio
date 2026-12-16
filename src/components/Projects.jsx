@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useScroll, useTransform } from "framer-motion";
+import { motion, useMotionValue, useScroll, useMotionValueEvent, useTransform } from "framer-motion";
 import { FiExternalLink, FiGithub } from "react-icons/fi";
 
 const projects = [
@@ -56,35 +56,53 @@ for (let i = 0; i < projects.length; i += 2) slides.push(projects.slice(i, i + 2
 export default function Projects() {
   const sectionRef = useRef(null);
   const trackRef = useRef(null);
-  const [shift, setShift] = useState(0);
   const [viewportH, setViewportH] = useState(800);
+  const [step, setStep] = useState(0);
   const shiftMV = useMotionValue(0);
+  const strideMV = useMotionValue(0);
+  const count = slides.length;
+  const stepPx = viewportH * 0.65; // scroll distance per card on phones
 
-  // Measure how far the track must slide so the last slide is fully visible
+  // Measure the distance between cards and the total slide distance
   useEffect(() => {
     const measure = () => {
-      if (!trackRef.current) return;
-      const s = Math.max(0, trackRef.current.scrollWidth - window.innerWidth);
-      shiftMV.set(s);
-      setShift(s);
+      const track = trackRef.current;
+      if (!track || track.children.length < 2) return;
+      shiftMV.set(Math.max(0, track.scrollWidth - window.innerWidth));
+      strideMV.set(track.children[1].offsetLeft - track.children[0].offsetLeft);
       setViewportH(window.innerHeight);
     };
     measure();
     window.addEventListener("resize", measure);
     return () => window.removeEventListener("resize", measure);
-  }, [shiftMV]);
+  }, [shiftMV, strideMV]);
 
-  const { scrollYProgress } = useScroll({
+  const { scrollYProgress: progress } = useScroll({
     target: sectionRef,
     offset: ["start start", "end end"],
   });
-  const progress = useTransform(scrollYProgress, (p) => Math.min(1, Math.max(0, (p - 0.04) / 0.92)));
-  const x = useTransform([progress, shiftMV], ([p, sh]) => -sh * p);
+
+  // Move card by card: each stop lines the next card up with the left edge
+  const x = useTransform([progress, shiftMV, strideMV], ([p, sh, stride]) => {
+    const n = count - 1;
+    const k = Math.min(Math.max(p, 0), 1) * n;
+    const i = Math.min(Math.floor(k), n - 1);
+    const f = k - i;
+    const a = Math.min(i * stride, sh);
+    const b = Math.min((i + 1) * stride, sh);
+    return -(a + (b - a) * f);
+  });
+
+  useMotionValueEvent(progress, "change", (p) => setStep(Math.round(Math.min(Math.max(p, 0), 1) * (count - 1))));
 
   return (
     <section id="projects" className="relative w-full bg-[#edf2ff]">
       {/* Mobile — pinned horizontal slider */}
-      <div ref={sectionRef} className="md:hidden relative" style={{ height: shift + viewportH * 1.4 }}>
+      <div ref={sectionRef} className="md:hidden relative" style={{ height: viewportH + (count - 1) * stepPx }}>
+      {/* Snap stops — one per card (phones only) */}
+      {Array.from({ length: count }).map((_, k) => (
+        <div key={k} aria-hidden className="snap-stop absolute left-0 w-full h-px pointer-events-none" style={{ top: k * stepPx }} />
+      ))}
       <div className="sticky top-0 h-screen overflow-hidden flex flex-col pt-20 pb-5">
         {/* Header */}
         <div className="max-w-7xl w-full mx-auto px-6 mb-4 md:mb-5 shrink-0">
@@ -102,7 +120,7 @@ export default function Projects() {
               </h2>
             </div>
             <p className="hidden sm:block text-black/60 text-[10px] font-black uppercase tracking-[0.3em] pb-1">
-              Keep scrolling →
+              Scroll ↓
             </p>
           </div>
         </div>
@@ -179,11 +197,14 @@ export default function Projects() {
           </motion.div>
         </div>
 
-        {/* Progress bar */}
-        <div className="max-w-7xl w-full mx-auto px-6 shrink-0 pt-2">
-          <div className="h-[6px] w-full bg-black/10 border-[1.5px] border-black">
-            <motion.div style={{ scaleX: progress }} className="h-full w-full bg-[#f97316] origin-left" />
-          </div>
+        {/* Step dots */}
+        <div className="relative z-10 flex items-center justify-center gap-2 shrink-0 pt-2">
+          {Array.from({ length: count }).map((_, k) => (
+            <span
+              key={k}
+              className={`h-2 rounded-full border-[1.5px] border-black transition-all duration-300 ${k === step ? "w-6 bg-[#f97316]" : "w-2 bg-white"}`}
+            />
+          ))}
         </div>
       </div>
       </div>

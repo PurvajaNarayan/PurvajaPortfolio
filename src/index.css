@@ -18,6 +18,17 @@ section[id] {
   scroll-margin-top: 5rem;
 }
 
+/* Phones: horizontal card sections stop at each card while scrolling down */
+@media (max-width: 767px) {
+  html {
+    scroll-snap-type: y proximity;
+  }
+  .snap-stop {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+}
+
 @keyframes fade-in {
   from { opacity: 0; }
   to { opacity: 1; }

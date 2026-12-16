@@ -76,11 +76,11 @@ export default function About() {
                 </div>
 
                 <p className="text-black text-sm font-medium leading-relaxed mb-6">
-                  I'm a <span className="font-black bg-[#f97316] text-white px-1">graduate student in Artificial Intelligence</span> at Northeastern University, passionate about combining software engineering with AI/ML to build intelligent, scalable systems.
-                  Currently seeking <span className="font-black bg-[#f97316] text-white px-1">full-time roles in software (AI/ML) development</span> starting from August 2026.
+                  I'm an <span className="font-black bg-[#f97316] text-white px-1">AI engineer with a Master's in Artificial Intelligence</span> from Northeastern University, combining a software development foundation with AI/ML and data engineering to build intelligent, scalable systems.
+                  Currently seeking <span className="font-black bg-[#f97316] text-white px-1">full-time roles in AI/ML engineering, software development, data engineering, and forward deployed engineering</span>, available to start immediately.
                 </p>
                 <p className="text-black text-sm font-medium leading-relaxed mb-8">
-                  I am passionate about building software systems that integrate ML models into scalable pipelines, orchestrating multi-LLM workflows, or designing backend services that handle AI workloads in production.
+                  I love building software that integrates ML models into scalable data pipelines, orchestrates multi-LLM workflows, and powers backend services handling AI workloads in production, working directly with users to turn real problems into deployed solutions.
                 </p>
 
                 {/* DNA pills */}
