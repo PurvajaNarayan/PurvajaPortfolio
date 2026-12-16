@@ -216,12 +216,6 @@ export default function Projects() {
           </motion.div>
         </div>
 
-        {/* Step counter + scroll cue */}
-        <div className="relative z-10 flex items-center justify-center gap-3 shrink-0 pt-2 text-[10px] font-black uppercase tracking-[0.3em] text-black/60">
-          <span>{step + 1} / {count}</span>
-          <span aria-hidden className="animate-bounce">↓</span>
-        </div>
-
         {/* Vertical step dots (right edge) */}
         <div className="absolute right-1 top-1/2 -translate-y-1/2 z-20 flex flex-col gap-2">
           {Array.from({ length: count }).map((_, k) => (
